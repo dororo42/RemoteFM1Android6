@@ -28,14 +28,26 @@ target_compile_options(remotefm1 PRIVATE -Wall -Wextra -Wno-unused-parameter)
 find_package(oboe REQUIRED CONFIG)
 
 set(R ${CMAKE_CURRENT_SOURCE_DIR}/rfmcore)
+# AMidi is API 29+. On the Android 6 port use the ABI-compatible stubs so librfmcore.so has no
+# DT_NEEDED on libamidi.so (which does not exist on API 23).
+option(RFM_NO_AMIDI "Build without AMidi (Android 6 / API 23)" OFF)
+if(RFM_NO_AMIDI)
+    set(RFM_ANDROID_BACKEND ${R}/android/rfm_android_stub.cpp)
+else()
+    set(RFM_ANDROID_BACKEND ${R}/android/rfm_android.cpp)
+endif()
 add_library(rfmcore SHARED
     ${R}/RFMEngine.cpp ${R}/RFMDevice.cpp ${R}/RFMNativeCore.cpp ${R}/RFMSlots.cpp ${R}/RFMRealtime.cpp
-    ${R}/RFMMidiMap.cpp ${R}/RFMEchoCore.cpp ${R}/RemoteLink.cpp ${R}/RFMCore.cpp ${R}/android/rfm_android.cpp
+    ${R}/RFMMidiMap.cpp ${R}/RFMEchoCore.cpp ${R}/RemoteLink.cpp ${R}/RFMCore.cpp ${RFM_ANDROID_BACKEND}
     ${RFM}/host/tools/fm1remote/patterns.cpp ${R}/RFMOboe.cpp ${R}/rfm_jni.cpp ${R}/rfm_link_jni.cpp)
 target_include_directories(rfmcore PRIVATE ${R} ${R}/include ${FM1VST}/engine ${FM1VST}/core-api ${FM1VST}/plugin
     ${RFM}/host/tools/fm1remote)
 target_compile_options(rfmcore PRIVATE -Wall -Wextra -Wno-unused-parameter)
-target_link_libraries(rfmcore PRIVATE remotefm1 oboe::oboe amidi log dl)
+if(RFM_NO_AMIDI)
+    target_link_libraries(rfmcore PRIVATE remotefm1 oboe::oboe log dl)
+else()
+    target_link_libraries(rfmcore PRIVATE remotefm1 oboe::oboe amidi log dl)
+endif()
 target_link_options(rfmcore PRIVATE -Wl,-z,max-page-size=16384)
 
 # (A5) librfmlzfse.so: Apple's lzfse (native/lzfse/src, BSD-3) and its JNI, for the states' LZFSE (data/Lzfse.kt)
