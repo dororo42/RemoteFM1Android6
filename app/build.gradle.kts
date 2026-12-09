@@ -29,7 +29,7 @@ android {
 
     defaultConfig {
         applicationId = "com.quixotic7.remotefm1"
-        minSdk = 29
+        minSdk = 23
         targetSdk = 36
         versionCode = 7
         versionName = "0.5.0"
@@ -62,6 +62,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // API 23 has no java.time / java.util.Base64 / java.nio.file; desugar them into the APK.
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
         compose = true
@@ -112,6 +114,8 @@ val releaseApk = tasks.register<Copy>("releaseApk") {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

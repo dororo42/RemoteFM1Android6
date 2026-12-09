@@ -80,7 +80,8 @@ iOS **AUv3** has no Android counterpart (section 4).
 | Installer | a Kotlin port of FM1Kit 0.4.x (MIT, Drew Robinson) over USB MIDI | FM1Kit is Swift; its protocol and checks are ported, credited |
 | Build | Gradle (Android Gradle Plugin), Kotlin, NDK, CMake | standard; `./gradlew assembleRelease` makes the APK |
 
-Minimum Android 10 (API 29): AMidi, Oboe low-latency and scoped storage all settled; about 9 in 10 active devices.
+Minimum Android 10 (API 29) in the baseline; the `android6` branch lowers this to Android 6.0 (API 23) for device testing
+(AMidi is API 23, Oboe falls back to OpenSL ES, scoped storage is not used; SAF tree folders are disabled).
 Compile/target API 36. ABI: arm64-v8a only (phones, tablets, and the emulator on this Apple-silicon Mac).
 armeabi-v7a or x86_64 only if users ask. Tooling (A0): SDK in `~/Library/Android/sdk`, NDK 29.0.14206865, CMake
 3.31.6, build-tools 36.0.0, JDK 21 (`/opt/homebrew/opt/openjdk@21`), emulator image android-36 google_apis arm64.

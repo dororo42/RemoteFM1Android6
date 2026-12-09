@@ -15,6 +15,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.os.Build
 import java.io.IOException
 
 object DataFolder {
@@ -23,6 +24,7 @@ object DataFolder {
 
     /** the picked folder, while the app still holds its permission (null: none) */
     fun uri(ctx: Context): Uri? {
+        if (Build.VERSION.SDK_INT < 24) return null   // SAF tree document IDs are API 24+
         val s = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return null
         val u = Uri.parse(s)
         val held = ctx.contentResolver.persistedUriPermissions.any { it.uri == u && it.isReadPermission && it.isWritePermission }
@@ -31,6 +33,7 @@ object DataFolder {
 
     /** (the picker's result) the folder kept, with its permission; false: the permission couldn't be kept */
     fun set(ctx: Context, tree: Uri): Boolean {
+        if (Build.VERSION.SDK_INT < 24) return false
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         val ok = runCatching { ctx.contentResolver.takePersistableUriPermission(tree, flags) }.isSuccess
         if (!ok) return false

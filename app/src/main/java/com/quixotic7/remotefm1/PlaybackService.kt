@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import androidx.core.app.NotificationCompat
 
 /**
  * Keeps the engine and the FM-1 link running with the app in the background or the screen off (PLAN.md section 6,
@@ -63,7 +64,8 @@ class PlaybackService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 m?.shutdown()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE)
+                else @Suppress("DEPRECATION") stopForeground(true)
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -114,7 +116,9 @@ class PlaybackService : Service() {
             val i = Intent(ctx, PlaybackService::class.java)
             if (playing) {
                 i.putExtra(EXTRA_TEXT, text)
-                runCatching { ctx.startForegroundService(i) }.onFailure { Log.w(TAG, "start: $it") }
+                val start = if (Build.VERSION.SDK_INT >= 26) ({ ctx.startForegroundService(i) })
+                            else ({ ctx.startService(i) })
+                runCatching(start).onFailure { Log.w(TAG, "start: $it") }
             } else {
                 ctx.stopService(i)
             }
@@ -124,12 +128,14 @@ class PlaybackService : Service() {
             PendingIntent.getService(ctx, code, Intent(ctx, PlaybackService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
 
         private fun notification(ctx: Context, text: String, paused: Boolean, s: MediaSession): Notification {
-            val nm = ctx.getSystemService(NotificationManager::class.java)
-            if (nm.getNotificationChannel(CHANNEL) == null)
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, "Playing", NotificationManager.IMPORTANCE_LOW))
+            if (Build.VERSION.SDK_INT >= 26) {
+                val nm = ctx.getSystemService(NotificationManager::class.java)
+                if (nm.getNotificationChannel(CHANNEL) == null)
+                    nm.createNotificationChannel(NotificationChannel(CHANNEL, "Playing", NotificationManager.IMPORTANCE_LOW))
+            }
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
-            val b = Notification.Builder(ctx, CHANNEL)
+            val b = NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle(text)
                 .setContentText(if (paused) "Play runs it again; Stop ends the session" else "Pause saves the battery; Stop ends the session")
@@ -138,7 +144,7 @@ class PlaybackService : Service() {
             if (paused) b.addAction(Notification.Action.Builder(null, "Play", pending(ctx, 3, ACTION_PLAY)).build())
             else b.addAction(Notification.Action.Builder(null, "Pause", pending(ctx, 2, ACTION_PAUSE)).build())
             b.addAction(Notification.Action.Builder(null, "Stop", pending(ctx, 1, ACTION_STOP)).build())
-            b.style = Notification.MediaStyle().setMediaSession(s.sessionToken).setShowActionsInCompactView(0, 1)
+            b.setStyle(NotificationCompat.MediaStyle().setMediaSession(s.sessionToken).setShowActionsInCompactView(0, 1))
             return b.build()
         }
     }

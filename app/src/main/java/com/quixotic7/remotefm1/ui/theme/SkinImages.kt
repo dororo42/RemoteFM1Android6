@@ -7,7 +7,9 @@
 package com.quixotic7.remotefm1.ui.theme
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Image
@@ -36,22 +38,31 @@ class BitmapSkinImage(val bitmap: Bitmap) : SkinImage {
 }
 
 object AndroidSkinDecoder : SkinDecoder {
-    override fun decode(data: ByteArray, maxPixels: Int): SkinImage? = runCatching {
-        val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(data))) { d, info, _ ->
-            val w = info.size.width
-            val h = info.size.height
-            val m = max(w, h)
-            if (m > maxPixels) {
-                val s = maxPixels.toDouble() / m
-                d.setTargetSize(max(1, (w * s).roundToInt()), max(1, (h * s).roundToInt()))
+    override fun decode(data: ByteArray, maxPixels: Int): SkinImage? {
+        if (Build.VERSION.SDK_INT >= 28) return runCatching {
+            val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(data))) { d, info, _ ->
+                val w = info.size.width
+                val h = info.size.height
+                val m = max(w, h)
+                if (m > maxPixels) {
+                    val s = maxPixels.toDouble() / m
+                    d.setTargetSize(max(1, (w * s).roundToInt()), max(1, (h * s).roundToInt()))
+                }
             }
-        }
-        BitmapSkinImage(bmp)
-    }.getOrNull()
+            BitmapSkinImage(bmp)
+        }.getOrNull()
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val scale = max(bounds.outWidth, bounds.outHeight).toDouble() / maxPixels
+        val opts = BitmapFactory.Options().apply { inSampleSize = if (scale > 1) max(1, scale.toInt()) else 1 }
+        return BitmapFactory.decodeByteArray(data, 0, data.size, opts)?.let(::BitmapSkinImage)
+    }
 
     override fun jpeg(img: SkinImage): ByteArray? {
         val b = (img as? BitmapSkinImage)?.bitmap ?: return null
-        val soft = if (b.config == Bitmap.Config.HARDWARE) b.copy(Bitmap.Config.ARGB_8888, false) ?: return null else b
+        val soft = if (Build.VERSION.SDK_INT >= 26 && b.config == Bitmap.Config.HARDWARE)
+            b.copy(Bitmap.Config.ARGB_8888, false) ?: return null else b
         return try {
             ByteArrayOutputStream().use { o -> if (soft.compress(Bitmap.CompressFormat.JPEG, 85, o)) o.toByteArray() else null }
         } finally {

@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
             picking = kind
             pick.launch(if (kind == AppUi.PICK_BACKUP) arrayOf("application/zip", "application/octet-stream", StateFile.MIME, "*/*") else arrayOf("*/*"))
         }
-        appUi.pickFolder = { folder.launch(null) }
+        appUi.pickFolder = if (Build.VERSION.SDK_INT >= 24) ({ folder.launch(null) }) else null
         appUi.pickBackground = {
             photo.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
