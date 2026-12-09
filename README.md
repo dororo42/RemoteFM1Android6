@@ -61,7 +61,9 @@ outputs are offered only with Settings › Sound through USB devices (experiment
 
 - `app/`: the Android app (Kotlin, Jetpack Compose; app id `com.quixotic7.remotefm1`, minSdk 23, target 36,
   arm64-v8a only). The `android6` branch is the Android 6.0 (API 23) port: Java API desugaring, notification
-  compatibility and BitmapFactory fallbacks; SAF tree folders (API 24+) are disabled.
+  compatibility and BitmapFactory fallbacks; SAF tree folders (API 24+) are disabled. Native libraries are linked
+  with standard RELA (not Android packed relocations, which API 23's loader ignores) and use an AMidi-free stub
+  (AMidi is API 29+), so USB/BLE-MIDI hardware links are unavailable on this port.
   - `RfmEngine.kt`, `RfmLink.kt`, `FakeUnit.kt`: the JNI faces of the engine, the link (RFMCore's `rfmc_*`) and a
     standalone fake unit; `RfmMidi.kt`: MidiManager discovery (USB and Bluetooth LE, hot-plug), the candidates opened
     and handed to the native back end; `Fm1Candidate.kt`: the FM-1 candidate rule, the device description and naming,
