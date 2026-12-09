@@ -25,6 +25,7 @@ jobs:
             vendor/FM1VST vendor/RemoteFM1 vendor/FIZZ vendor/saadet \
             vendor/boardwalk vendor/loom vendor/fm1-base vendor/rfm1cs-abletonmove
           git -C vendor/FM1VST submodule update --init --depth 1 cores/ChoralRootFM1 cores/Felucca
+          git -C vendor/FM1VST/cores/Felucca submodule update --init --depth 1 firmware/engines
           git -C vendor/boardwalk submodule update --init --depth 1 base
           git -C vendor/loom submodule update --init --depth 1 base
 
