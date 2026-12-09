@@ -7,6 +7,9 @@ on:
 
 run-name: Android 6 APK (${{ github.ref_name }})
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -48,7 +51,6 @@ jobs:
 
       - name: Build cores and debug APK
         env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
           ANDROID_NDK: ${{ env.ANDROID_HOME }}/ndk/29.0.14206865
           CMAKE: ${{ env.ANDROID_HOME }}/cmake/3.31.6/bin/cmake
           NINJA: ${{ env.ANDROID_HOME }}/cmake/3.31.6/bin/ninja
