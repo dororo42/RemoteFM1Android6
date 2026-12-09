@@ -19,7 +19,6 @@ import com.quixotic7.remotefm1.firmware.FirmwareLibrary
 import com.quixotic7.remotefm1.firmware.ImportedFirmware
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
 import java.util.UUID
 
 object TransferFile {
@@ -173,7 +172,7 @@ object TransferFile {
                    installed: () -> List<Pair<String, String>>): Report {
         val r = Report(d.device)
         tmpDir.mkdirs()
-        val tmp = Files.createTempDirectory(tmpDir.toPath(), "rfm1-transfer-").toFile()
+        val tmp = createTempDir("rfm1-transfer-", directory = tmpDir)
         try {
             for ((n, data) in d.firmware) {
                 val sha = FlashFile.sha256(data)

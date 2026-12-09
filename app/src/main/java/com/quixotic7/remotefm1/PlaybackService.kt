@@ -20,7 +20,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
-import androidx.core.app.NotificationCompat
 
 /**
  * Keeps the engine and the FM-1 link running with the app in the background or the screen off (PLAN.md section 6,
@@ -135,8 +134,9 @@ class PlaybackService : Service() {
             }
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
-            val b = NotificationCompat.Builder(ctx, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_media_play)
+            val b: Notification.Builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CHANNEL)
+                else @Suppress("DEPRECATION") Notification.Builder(ctx)
+            b.setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle(text)
                 .setContentText(if (paused) "Play runs it again; Stop ends the session" else "Pause saves the battery; Stop ends the session")
                 .setContentIntent(open)
@@ -144,7 +144,7 @@ class PlaybackService : Service() {
             if (paused) b.addAction(Notification.Action.Builder(null, "Play", pending(ctx, 3, ACTION_PLAY)).build())
             else b.addAction(Notification.Action.Builder(null, "Pause", pending(ctx, 2, ACTION_PAUSE)).build())
             b.addAction(Notification.Action.Builder(null, "Stop", pending(ctx, 1, ACTION_STOP)).build())
-            b.setStyle(NotificationCompat.MediaStyle().setMediaSession(s.sessionToken).setShowActionsInCompactView(0, 1))
+            b.style = Notification.MediaStyle().setMediaSession(s.sessionToken).setShowActionsInCompactView(0, 1)
             return b.build()
         }
     }
