@@ -46,11 +46,13 @@ static bool coreName(const std::string &entry, std::string &id)
 // a fresh copy of the image at path (its own globals), even when one is loaded already
 static void *loadCopy(const std::string &path)
 {
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) && __ANDROID_API__ >= 29
     android_dlextinfo x{};
     x.flags = ANDROID_DLEXT_FORCE_LOAD;
     return android_dlopen_ext(path.c_str(), RTLD_NOW | RTLD_LOCAL, &x);
 #else
+    // Android 6's linker crashes while calling a forced load's constructors (__libc_preinitv with a null
+    // KernelArgumentBlock). Plain dlopen works; each core has its own DT_SONAME, so they still load separately.
     return dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
 #endif
 }
