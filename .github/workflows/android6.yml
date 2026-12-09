@@ -48,7 +48,7 @@ jobs:
             "cmake;3.31.6"
 
       - name: Install Python build dependencies
-        run: python3 -m pip install --user pillow fonttools
+        run: python3 -m pip install --user pillow fonttools numpy
 
       - name: Build cores and debug APK
         env:
