@@ -11,6 +11,9 @@
 cmake_minimum_required(VERSION 3.22)
 project(rfmcore LANGUAGES C CXX)
 
+# API 23's linker ignores packed Android relocations; keep standard RELA for every shared library here.
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--pack-dyn-relocs=none")
+
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

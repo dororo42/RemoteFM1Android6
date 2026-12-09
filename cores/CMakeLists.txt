@@ -15,6 +15,10 @@
 cmake_minimum_required(VERSION 3.22)
 project(RemoteFM1Cores LANGUAGES C CXX)
 
+# Android 6's linker ignores DT_ANDROID_RELA (packed relocations), so every pointer in the image stays
+# unrelocated and the first init_array entry jumps to an unmapped address. Use standard RELA relocations.
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--pack-dyn-relocs=none")
+
 set(RFM_FM1VST ${CMAKE_SOURCE_DIR} CACHE PATH "a copy of vendor/FM1VST's cmake, core-api, core-glue, engine, tests")
 if(NOT EXISTS ${RFM_FM1VST}/cmake/FM1Cores.cmake)
     message(FATAL_ERROR "RFM_FM1VST (${RFM_FM1VST}) is not FM1VST: run scripts/build_cores_android.sh")

@@ -114,8 +114,6 @@ while read -r id ver _commit; do
         if [ ! -f "$OUT/libfm1core_$id.so" ] || [ "$lib" -nt "$OUT/libfm1core_$id.so" ]; then
             cp "$lib" "$OUT/libfm1core_$id.so.tmp" && mv "$OUT/libfm1core_$id.so.tmp" "$OUT/libfm1core_$id.so"
         fi
-        # API 23's loader cannot call NDK r29's relocated init_array entries in a dlopen'd core.
-        "$PY" "$ROOT/scripts/strip_elf_constructors.py" "$OUT/libfm1core_$id.so" || exit 1
         printf '%-11s %-15s ok      %s  %s\n' "$id" "$ver" "$(du -h "$lib" | cut -f1)" "$OUT/libfm1core_$id.so"
     else
         printf '%-11s %-15s FAILED  (%s)\n' "$id" "$ver" "$log"
