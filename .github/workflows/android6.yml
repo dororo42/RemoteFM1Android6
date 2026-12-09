@@ -11,11 +11,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out sources and cores
+      - name: Check out sources
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 1
+
+      - name: Fetch only the cores needed for the build
+        run: |
+          git submodule update --init --depth 1 \
+            vendor/FM1VST vendor/RemoteFM1 vendor/FIZZ vendor/saadet \
+            vendor/boardwalk vendor/loom vendor/fm1-base vendor/rfm1cs-abletonmove
+          git -C vendor/FM1VST submodule update --init --depth 1 cores/ChoralRootFM1 cores/Felucca
+          git -C vendor/boardwalk submodule update --init --depth 1 base
+          git -C vendor/loom submodule update --init --depth 1 base
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -25,8 +33,10 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager --install \
+          SDKMAN="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMAN" ] || SDKMAN="$ANDROID_HOME/tools/bin/sdkmanager"
+          yes | "$SDKMAN" --licenses >/dev/null
+          "$SDKMAN" --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0" \
