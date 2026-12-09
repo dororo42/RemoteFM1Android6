@@ -172,7 +172,7 @@ object TransferFile {
                    installed: () -> List<Pair<String, String>>): Report {
         val r = Report(d.device)
         tmpDir.mkdirs()
-        val tmp = createTempDir("rfm1-transfer-", directory = tmpDir)
+        val tmp = File(tmpDir, "rfm1-transfer-${UUID.randomUUID()}").apply { mkdirs() }
         try {
             for ((n, data) in d.firmware) {
                 val sha = FlashFile.sha256(data)
