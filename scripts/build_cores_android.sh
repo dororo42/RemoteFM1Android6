@@ -44,7 +44,7 @@ SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk}
 NDK=${ANDROID_NDK:-$SDK/ndk/29.0.14206865}
 CMAKE=${CMAKE:-$SDK/cmake/3.31.6/bin/cmake}
 NINJA=${NINJA:-$SDK/cmake/3.31.6/bin/ninja}
-API=${RFM_ANDROID_API:-23}
+API=${RFM_ANDROID_API:-29}
 JOBS=${JOBS:-$( (command -v nproc >/dev/null 2>&1 && nproc) || sysctl -n hw.ncpu )}
 
 say() { printf '== %s\n' "$*"; }
